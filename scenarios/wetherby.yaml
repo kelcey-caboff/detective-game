@@ -1,0 +1,333 @@
+scenario_id: scenario_wetherby
+title: Death at Wetherby Hall
+setting: An English country house, October 1894
+
+start_location_id: location_drawing_room
+start_time: "1894-10-13T23:00:00"
+clock_style: "12h"
+
+npc_start_locations:
+  npc_heiress: location_drawing_room
+  npc_butler: location_drawing_room
+  npc_victim: location_drawing_room
+
+mystery:
+  victim_id: npc_victim
+  killer_id: npc_heiress
+  method: "arsenic introduced into the brandy decanter"
+  location_id: location_drawing_room
+  time_of_murder: "1894-10-13T22:30:00"
+  motive: Prevent the codicil to the will from being signed.
+  true_timeline:
+    - "22:00 — Victim pours brandy in the drawing room."
+    - "22:15 — Clara slips arsenic into the decanter while alone."
+    - "22:30 — Victim collapses."
+    - "22:35 — Clara leaves the conservatory briefly (observed by Graves)."
+    - "22:50 — Graves discovers the body."
+
+# ── NPCs ────────────────────────────────────────────────────────────────────────
+
+npcs:
+  npc_heiress:
+    name: Clara Wetherby
+    role: Heiress
+    dob: "1865-09-22"
+    occupation: Philanthropist
+    disposition: nervous
+    state: alive
+    traits:
+      - trait: secretive
+        intensity: 0.85
+      - trait: anxious
+        intensity: 0.75
+    description: The only daughter of the late industrial magnate.
+    appearance: Impeccably dressed, pale, restless eyes that never quite settle.
+    speech_style: "Measured, careful phrasing; evasive when cornered."
+    voice_notes:
+      - rarely uses contractions
+      - answers questions with questions when stressed
+      - "uses formal address — 'Inspector', never 'you'"
+    dialogue_policy:
+      do:
+        - stay in period-appropriate character
+        - offer small true details to deflect larger ones
+      dont:
+        - admit to poisoning the decanter
+        - mention the codicil unless confronted with evidence
+      refusal_style: "Coolly polite; redirects with social propriety."
+      safe_topics: [charity, gardens, her late father's health]
+      taboo_topics: [the codicil, the safe, where she was at 22:35]
+      truthfulness: selective
+    knowledge:
+      fact_residue:
+        description: >-
+          She noticed an oily film on the decanter stopper when she
+          poured a glass earlier that evening.
+        tags: [decanter, poison, sensory]
+        evidence_refs: [item_decanter]
+        trigger_conditions:
+          - "player_examines:item_decanter"
+          - "player_shows:item_decanter"
+    secrets:
+      - She introduced arsenic into the decanter at 22:15.
+    lies_to_maintain:
+      - I never left the conservatory between ten and eleven.
+
+  npc_butler:
+    name: Mr. Graves
+    role: Butler
+    dob: "1840-03-05"
+    occupation: House Butler
+    disposition: neutral
+    state: alive
+    traits:
+      - trait: stoic
+        intensity: 0.9
+      - trait: loyal
+        intensity: 0.8
+    description: "Twenty years in service to the Wetherby household. Loyal to a fault."
+    appearance: "Immaculate livery, unhurried manner, watchful eyes beneath heavy brows."
+    speech_style: "Formal and clipped. Never volunteers information. Answers exactly what was asked."
+    voice_notes:
+      - "addresses the player as 'sir' or 'ma'am'"
+      - pauses before answering uncomfortable questions
+    dialogue_policy:
+      do:
+        - answer only what is directly asked
+        - defer to the family's honour
+      dont:
+        - contradict Miss Wetherby directly
+        - speculate
+      refusal_style: "'I am afraid I could not say, sir.'"
+      truthfulness: selective
+    knowledge:
+      fact_clara_departure:
+        description: >-
+          He observed Miss Wetherby leave the conservatory briefly
+          at approximately 22:35.
+        tags: [alibi, timeline, clara]
+        evidence_refs: [npc_heiress, location_conservatory]
+        trigger_conditions:
+          - "player_mentions:clara"
+          - "player_mentions:conservatory"
+
+  npc_victim:
+    name: Reginald Ashworth
+    role: Victim
+    dob: "1838-04-10"
+    occupation: Solicitor
+    disposition: neutral
+    state: dead
+    description: >-
+      The Wetherby family solicitor, arrived this afternoon from London
+      to discuss a proposed amendment to the late Lord Wetherby's will.
+    appearance: >-
+      He is slumped in the wingback chair beside the cold hearth, a
+      brandy glass overturned on the hearthrug at his feet. His face is
+      waxy, lips faintly blue. His collar has been loosened — he clutched
+      at it as he fell. An initialled leather document case lies open on
+      the occasional table, papers fanned across its lid.
+    speech_style: "N/A — deceased."
+    knowledge:
+      fact_codicil_motive:
+        description: >-
+          Visible among the papers in his open document case is a draft
+          codicil to Lord Wetherby's will. It names a distant cousin,
+          Edward Hartley, as a secondary beneficiary — which would
+          substantially reduce Clara Wetherby's inheritance. A signature
+          line awaits the victim's own attestation, dated 14 October.
+        tags: [codicil, will, motive, inheritance, documents]
+        evidence_refs: [item_codicil_draft]
+        trigger_conditions:
+          - "player_examines:npc_victim"
+          - "player_examines:item_codicil_draft"
+
+# ── Locations ───────────────────────────────────────────────────────────────────
+
+locations:
+  location_drawing_room:
+    name: Drawing Room
+    description: |
+      A well-appointed room off the main hall. Two leather armchairs face a cold
+      hearth. A drinks cabinet stands open near the window. The gas lamps burn low.
+    atmosphere: "Quiet and dim; the fire has not been lit tonight. Someone left in a hurry."
+    sensory_details:
+      - The faint smell of tobacco and old paper
+      - A draught from the ill-fitting sash window
+      - Brandy on the air
+    access: public
+    exits:
+      - direction: north
+        destination_id: location_main_hall
+        description: A panelled door leading to the main hall.
+    scene_details:
+      detail_muddy_heel:
+        description: >-
+          A single heel-shaped muddy smear on the hearthrug, still damp —
+          someone stood here recently.
+        tags: [footprint, mud, timeline]
+        entity_refs: [location_drawing_room]
+        trigger_conditions:
+          - "player_examines:detail_muddy_heel"
+    items:
+      - item_decanter
+      - item_letter_opener
+      - item_brandy_glass
+    known_to: [npc_heiress, npc_butler]
+    narrative_notes:
+      - The victim was last seen alive in this room at approximately 22:30.
+
+  location_main_hall:
+    name: Main Hall
+    description: |
+      A grand entrance hall with a black-and-white tiled floor. A staircase rises
+      to the upper floors. Portraits of the Wetherby line the walls.
+    atmosphere: "Draughty and echoey. The front door is bolted."
+    sensory_details:
+      - Cold stone, beeswax polish
+      - The distant tick of a longcase clock
+    access: public
+    exits:
+      - direction: south
+        destination_id: location_drawing_room
+        description: Back through the panelled door to the drawing room.
+      - direction: north
+        destination_id: location_study
+        description: A mahogany door, slightly ajar, leads to the study.
+      - direction: east
+        destination_id: location_conservatory
+        description: Glass-panelled double doors open onto the conservatory.
+    known_to: [npc_heiress, npc_butler]
+    narrative_notes:
+      - The only exit from the house; bolted from inside after 21:00.
+
+  location_study:
+    name: Study
+    description: |
+      A book-lined room smelling of cedar and ink. A mahogany writing desk
+      dominates the centre, lit by a single lamp left burning. Loose papers
+      have been arranged across the surface with professional tidiness.
+    atmosphere: "Quiet and close. The lamp burns low, the wick untended."
+    sensory_details:
+      - Cedar polish and old leather bindings
+      - Ink recently used — the pot sits open
+      - The faint scratch of a draught beneath the skirting board
+    access: public
+    exits:
+      - direction: south
+        destination_id: location_main_hall
+        description: Back through the door to the main hall.
+    items:
+      - item_codicil_draft
+    scene_details:
+      detail_open_document_case:
+        description: >-
+          A monogrammed leather document case lies open on the desk, its
+          brass clasps thrown back. Several manila folders inside are
+          labelled in a careful hand: 'Wetherby Estate', 'Probate', and
+          one marked 'CODICIL — DRAFT'. The last folder is empty; the
+          document itself is gone from the case.
+        tags: [documents, codicil, victim, motive]
+        entity_refs: [npc_victim, item_codicil_draft]
+        trigger_conditions:
+          - "player_examines:detail_open_document_case"
+    known_to: [npc_butler]
+    narrative_notes:
+      - Mr. Ashworth used this room to prepare his papers before dinner.
+      - The draft codicil has been removed from its folder and left on the desk.
+
+  location_conservatory:
+    name: Conservatory
+    description: |
+      A glass-roofed room at the east end of the house, fragrant with
+      moist earth and late-season orchids. Wicker chairs are arranged
+      around a low table; a half-empty cup of tea sits abandoned on it.
+    atmosphere: "Warm and humid despite the October chill pressing against the glass."
+    sensory_details:
+      - The earthy sweetness of forced orchids
+      - Glass panes misted with condensation
+      - A faint drip from somewhere overhead
+    access: public
+    exits:
+      - direction: west
+        destination_id: location_main_hall
+        description: Through a glass-panelled door back to the main hall.
+    scene_details:
+      detail_conservatory_chair:
+        description: >-
+          One wicker chair is slightly displaced from its usual position;
+          a faint scuff mark on the flagstone beneath suggests someone
+          rose from it quickly. The cushion is barely indented — whoever
+          sat here did not stay long.
+        tags: [alibi, clara, timeline, evidence]
+        entity_refs: [npc_heiress]
+        trigger_conditions:
+          - "player_examines:detail_conservatory_chair"
+    known_to: [npc_heiress, npc_butler]
+    narrative_notes:
+      - Clara Wetherby claims to have been here continuously between 10 PM and 11 PM.
+      - Mr. Graves observed Miss Wetherby briefly absent at approximately 10:35 PM.
+
+# ── Items ────────────────────────────────────────────────────────────────────────
+
+items:
+  item_decanter:
+    name: Crystal Decanter
+    description: "A heavy cut-crystal decanter, half-filled with brandy."
+    location_id: location_drawing_room
+    portable: true
+    tags: [vessel, brandy, potential_evidence]
+    appearance: >-
+      The crystal catches the lamplight. A faint oily residue rings
+      the inside of the neck.
+    narrative_notes:
+      - The brandy was poured from this shortly before the murder.
+    trigger_conditions:
+      - "player_examines:item_decanter"
+
+  item_letter_opener:
+    name: Silver Letter Opener
+    description: A slender silver letter opener with an ornate handle.
+    location_id: location_drawing_room
+    portable: true
+    tags: [sharp, silver]
+    appearance: "Monogrammed 'E.W.' — not the victim's initials."
+    narrative_notes:
+      - Initials do not match any known guest.
+    trigger_conditions:
+      - "player_examines:item_letter_opener"
+
+  item_brandy_glass:
+    name: Overturned Brandy Glass
+    description: >-
+      A crystal brandy glass lying on its side on the hearthrug, a few
+      drops of brandy still beading on the underside.
+    location_id: location_drawing_room
+    portable: true
+    tags: [vessel, brandy, potential_evidence]
+    appearance: >-
+      The inside of the glass retains a faint oily residue similar to
+      that visible in the neck of the decanter — consistent with the
+      same contaminant having been introduced to the brandy supply.
+    narrative_notes:
+      - This was the glass in the victim's hand at the time of his death.
+    trigger_conditions:
+      - "player_examines:item_brandy_glass"
+
+  item_codicil_draft:
+    name: Draft Codicil
+    description: A typed legal document on cream notepaper, folded once.
+    location_id: location_study
+    portable: true
+    tags: [document, codicil, will, motive]
+    appearance: >-
+      A draft codicil to the Wetherby estate will, naming one Edward
+      Hartley (a distant cousin) as secondary beneficiary — substantially
+      curtailing the principal heir's share. A handwritten marginal note
+      reads 'For signature — 14 Oct'. The attestation line is blank.
+    narrative_notes:
+      - This document establishes a clear financial motive.
+      - Its presence on the desk, apart from the case, suggests someone
+        read it — or removed and replaced it.
+    trigger_conditions:
+      - "player_examines:item_codicil_draft"
